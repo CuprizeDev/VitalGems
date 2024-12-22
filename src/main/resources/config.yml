@@ -1,0 +1,93 @@
+gems:
+  mysql:
+    host: ""
+    port: 3306
+    database: ""
+    username: ""
+    password: ""
+  playtime-rewards:
+    milestones:
+      0:
+        time: 24 #Hours
+        amount: 25
+    automatic:
+      time: 15 #Minutes
+      amount: 1
+  shop:
+    title: "Gems Shop"
+    size: 54
+    filler:
+      type: BORDER
+      material: BLACK_STAINED_GLASS_PANE
+      name: ""
+      amount: 1
+      lore:
+        - ""
+      glow: true
+    close:
+      material: BARRIER
+      name: "&c&lCLOSE"
+      amount: 1
+      lore:
+        - ""
+      glow: false
+    info:
+      material: SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE
+      name: "&5&lINFO"
+      amount: 1
+      lore: []
+      glow: false
+      slot: 40
+    previous:
+      material: PAPER
+      name: "&e&lBACK"
+      amount: 1
+      lore: []
+      glow: false
+    categories:
+      ranks:
+        material: IRON_INGOT
+        name: "&cRanks"
+        amount: 1
+        lore:
+          - ""
+          - "Click to enter rank shop"
+          - ""
+        glow: true
+        slot: 23
+      kits:
+        material: GOLD_INGOT
+        name: "&cKits"
+        amount: 1
+        lore:
+          - ""
+          - "Click to enter kits shop"
+          - ""
+        glow: true
+        slot: 22
+      perks:
+        material: FEATHER
+        name: "&cPerks"
+        amount: 1
+        lore:
+          - ""
+          - "Click to enter perk shop"
+          - ""
+        glow: true
+        slot: 21
+    shops:
+      ranks:
+        iron-rank:
+          material: IRON_INGOT
+          name: "&cIron Rank"
+          amount: 1
+          lore:
+            - ""
+            - "Click to purchase iron rank"
+            - ""
+          glow: true
+          price: 1000
+          command: 'lp user {PLAYER} parent add iron'
+          slot: 21
+      kits:
+      perks:
