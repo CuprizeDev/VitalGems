@@ -1,6 +1,7 @@
 package com.vitaldev.gems;
 
 import com.vitaldev.gems.commands.GemsCmd;
+import com.vitaldev.gems.hooks.PlaceholderAPI;
 import com.vitaldev.gems.listeners.PlayerEventListener;
 import com.vitaldev.gems.database.Database;
 import com.vitaldev.vitallibs.config.ConfigHandler;
@@ -48,7 +49,9 @@ public final class Gems extends JavaPlugin {
 
         initiateCommands();
 
-        initiateListeners();
+        getServer().getPluginManager().registerEvents(new PlayerEventListener(this), this);
+
+        initiatePAPI();
 
         initiateRewardsTask();
 
@@ -127,6 +130,12 @@ public final class Gems extends JavaPlugin {
         saveDefaultConfig();
     }
 
+    private void initiatePAPI() {
+        if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
+            new PlaceholderAPI(this).register();
+        }
+    }
+
     private void initiateLib() {
         if (getServer().getPluginManager().isPluginEnabled("VitalLibs")) {
             ConsoleUtil.sendMessage("  &f|");
@@ -149,9 +158,6 @@ public final class Gems extends JavaPlugin {
                 "vitalgems.base");
     }
 
-    private void initiateListeners() {
-        getServer().getPluginManager().registerEvents(new PlayerEventListener(this), this);
-    }
 
     private void initiateLeaderboard() {
         JavaPlugin plugin = this;

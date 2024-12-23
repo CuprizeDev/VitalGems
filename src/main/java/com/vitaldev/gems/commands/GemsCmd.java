@@ -5,7 +5,6 @@ import com.vitaldev.gems.inventories.ShopInventory;
 import com.vitaldev.vitallibs.commands.CommandBuilder;
 import com.vitaldev.vitallibs.commands.CommandUtil;
 import com.vitaldev.vitallibs.config.ConfigHandler;
-import com.vitaldev.vitallibs.util.BossBarUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -13,15 +12,15 @@ import org.bukkit.entity.Player;
 import java.text.NumberFormat;
 import java.util.Arrays;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 public class GemsCmd extends CommandBuilder {
 
     private final Gems plugin;
-    private final String basePerm;
+
     public GemsCmd(Gems plugin, String command, String[] aliases, String description, String basePerm) {
         super(command, aliases, description, basePerm, "");
-        this.basePerm = basePerm;
         this.plugin = plugin;
     }
 
@@ -220,7 +219,7 @@ public class GemsCmd extends CommandBuilder {
                 if (position > 9) break;
                 sender.sendMessage(langHandler.getMessage("messages.leaderboard-line")
                         .replace("{AMOUNT}", format.format(entry.getValue()))
-                        .replace("{PLAYER}", Bukkit.getOfflinePlayer(entry.getKey()).getName())
+                        .replace("{PLAYER}", Objects.requireNonNull(Bukkit.getOfflinePlayer(entry.getKey()).getName()))
                         .replace("{POSITION}", format.format(position)));
                 position++;
             }
