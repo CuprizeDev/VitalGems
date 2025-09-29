@@ -2,10 +2,11 @@ package com.vitaldev.gems.inventories;
 
 import com.vitaldev.gems.Gems;
 import com.vitaldev.vitallibs.config.ConfigHandler;
-import com.vitaldev.vitallibs.database.DatabaseHandler;
+import com.vitaldev.vitallibs.database.SQLHandler;
 import com.vitaldev.vitallibs.inventory.InventoryBuilder;
 import com.vitaldev.vitallibs.items.ItemHandler;
 import com.vitaldev.vitallibs.util.*;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -14,11 +15,11 @@ import java.text.NumberFormat;
 import java.util.Objects;
 import java.util.UUID;
 
-public class ShopInventory {
+public class ShopInv {
 
-    private final DatabaseHandler databaseHandler;
+    private final SQLHandler databaseHandler;
     public Gems plugin;
-    public ShopInventory(Gems plugin, DatabaseHandler databaseHandler) {
+    public ShopInv(Gems plugin, SQLHandler databaseHandler) {
         this.plugin = plugin;
         this.databaseHandler = databaseHandler;
     }
@@ -86,7 +87,7 @@ public class ShopInventory {
         String fillerPath = "gems.shop.filler";
         String previousPath = "gems.shop.previous";
         UUID playerUUID = player.getUniqueId();
-        int balance = databaseHandler.getValue(playerUUID);
+        int balance = databaseHandler.getValue(playerUUID,  "gems");
         NumberFormat format = NumberFormat.getInstance();
 
         ConfigHandler configHandler = new ConfigHandler(this.plugin, new FileUtil().getYmlFile(this.plugin, "config.yml"));
@@ -135,14 +136,27 @@ public class ShopInventory {
                             true),
                     event -> {
 
-                if (!(databaseHandler.getValue(playerUUID) >= price)) {
+
+                if (!player.hasPermission(configHandler.getString(itemPath + ".requirements.has-permission")) &&
+                        configHandler.getConfigurationSection(itemPath).contains(".requirements.has-permission")) {
+                    player.sendMessage(langHandler.getMessage("messages.cant-buy"));
+                    return;
+                }
+
+                if (player.hasPermission(configHandler.getString(itemPath + ".requirements.no-permission")) &&
+                        configHandler.getConfigurationSection(itemPath).contains(".requirements.has-permission")) {
+                    player.sendMessage(langHandler.getMessage("messages.already-owned"));
+                    return;
+                }
+
+                if (!(databaseHandler.getValue(playerUUID, "gems") >= price)) {
                     player.sendMessage(langHandler.getMessage("messages.shop-not-enough")
                             .replace("{AMOUNT}", format.format(price-balance)));
                 } else {
-                    ConsoleUtil.sendCommand(configHandler.getString(itemPath + ".command"));
+                    ConsoleUtil.sendCommand(configHandler.getString(itemPath + ".command").replace("{PLAYER}", player.getName()));
                     player.sendMessage(langHandler.getMessage("messages.shop-purchased")
                             .replace("{AMOUNT}", format.format(price)));
-                    databaseHandler.removeValue(playerUUID, price);
+                    databaseHandler.removeValue(playerUUID, "gems", price);
                     this.plugin.getDatabaseHandler().savePlayer(player);
                 }
                 event.setCancelled(true);

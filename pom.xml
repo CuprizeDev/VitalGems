@@ -24,7 +24,7 @@
                 <artifactId>maven-jar-plugin</artifactId>
                 <version>3.4.1</version>
                 <configuration>
-                    <outputDirectory>D:\Hycade\Ghost Realm\plugins</outputDirectory>
+                    <outputDirectory>D:\Hycade\Oblivion Realm\plugins</outputDirectory>
                 </configuration>
             </plugin>
             <plugin>

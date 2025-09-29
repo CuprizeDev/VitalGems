@@ -4,8 +4,9 @@ import com.vitaldev.gems.commands.GemsCmd;
 import com.vitaldev.gems.hooks.PlaceholderAPI;
 import com.vitaldev.gems.listeners.PlayerEventListener;
 import com.vitaldev.gems.database.Database;
+import com.vitaldev.vitallibs.VitalLibs;
 import com.vitaldev.vitallibs.config.ConfigHandler;
-import com.vitaldev.vitallibs.database.DatabaseHandler;
+import com.vitaldev.vitallibs.database.SQLHandler;
 import com.vitaldev.vitallibs.util.ConsoleUtil;
 import com.vitaldev.vitallibs.util.FileUtil;
 import dev.respark.licensegate.LicenseGate;
@@ -16,17 +17,14 @@ import org.bukkit.scheduler.BukkitRunnable;
 
 import java.sql.SQLException;
 import java.text.NumberFormat;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public final class Gems extends JavaPlugin {
 
     private Database database;
     private final FileUtil fileUtil = new FileUtil();
-    private DatabaseHandler databaseHandler;
+    private SQLHandler databaseHandler;
     private ConfigHandler lang;
     private HashMap<UUID, Integer> gemsLeaderboard = new HashMap<>();
 
@@ -63,6 +61,10 @@ public final class Gems extends JavaPlugin {
 
     @Override
     public void onDisable() {
+
+        Bukkit.getScheduler().cancelTasks(this);
+        Bukkit.getScheduler().cancelTasks(VitalLibs.getPlugin(VitalLibs.class));
+
         if (database != null && database.isConnected()) {
             database.disconnect();
             ConsoleUtil.sendMessage("  &f| Successfully disconnected database!");
@@ -71,7 +73,7 @@ public final class Gems extends JavaPlugin {
 
     private void initiateDatabase() {
         try {
-            databaseHandler = new DatabaseHandler(
+            databaseHandler = new SQLHandler(
                     this,
                     host,
                     port,
@@ -80,7 +82,7 @@ public final class Gems extends JavaPlugin {
                     password,
                     "gems_balance",
                     "uuid",
-                    "gems");
+                    Map.of("gems", 0));
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
@@ -165,13 +167,15 @@ public final class Gems extends JavaPlugin {
             @Override
             public void run() {
                 Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
-                    HashMap<UUID, Integer> unsorted = getDatabaseHandler().getAllPlayerValues();
-                    List<Map.Entry<UUID, Integer>> sortedLeaderboard = unsorted.entrySet()
+                    gemsLeaderboard = getDatabaseHandler().getAllPlayerValues("gems").entrySet()
                             .stream()
-                            .sorted((entry1, entry2) -> entry2.getValue().compareTo(entry1.getValue()))
-                            .toList();
-                    gemsLeaderboard = sortedLeaderboard.stream()
-                            .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1, HashMap::new));
+                            .sorted(Map.Entry.comparingByValue(Comparator.reverseOrder()))
+                            .limit(15)
+                            .collect(Collectors.toMap(
+                                    Map.Entry::getKey,
+                                    Map.Entry::getValue,
+                                    (e1, e2) -> e1,
+                                    LinkedHashMap::new));
 
                 });
             }
@@ -209,7 +213,7 @@ public final class Gems extends JavaPlugin {
                 });
                 Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
                     for (Player player : Bukkit.getOnlinePlayers()) {
-                        getDatabaseHandler().addValue(player.getUniqueId(), amount);
+                        getDatabaseHandler().addValue(player.getUniqueId(), "gems", amount);
                     }
                 });
             }
@@ -220,7 +224,7 @@ public final class Gems extends JavaPlugin {
         return database;
     }
 
-    public DatabaseHandler getDatabaseHandler() {
+    public SQLHandler getDatabaseHandler() {
         return databaseHandler;
     }
 

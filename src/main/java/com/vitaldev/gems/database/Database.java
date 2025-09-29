@@ -1,12 +1,12 @@
 package com.vitaldev.gems.database;
 
-import com.vitaldev.vitallibs.database.DatabaseBuilder;
+import com.vitaldev.vitallibs.database.SQLBuilder;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 
-public class Database extends DatabaseBuilder {
+public class Database extends SQLBuilder {
 
     public Database(String host, int port, String databaseName, String username, String password) {
         super(host, port, databaseName, username, password);

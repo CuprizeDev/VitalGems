@@ -1,5 +1,7 @@
 messages:
   no-permission: '&8[&4&l!&8] &cYou do not have permission to run that command!'
+  cant-buy: '&8[&4&l!&8] &cYou do not have the required permissions to purchase that rank!'
+  already-owned: '&8[&4&l!&8] &cYou already own that item! You cannot purchase it again!'
   invalid-args: '&8[&4&l!&8] &c/gems help'
   invalid-sub-args: '&8[&4&l!&8] &c{COMMAND} {ARGS}'
   only-players: '&8[&4&l!&8] &cOnly players can use this command!'

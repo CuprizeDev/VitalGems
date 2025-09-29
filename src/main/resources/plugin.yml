@@ -2,3 +2,4 @@ name: VitalGems
 version: '1.0-SNAPSHOT'
 main: com.vitaldev.gems.Gems
 api-version: '1.21'
+depend: [VitalLibs]

@@ -1,7 +1,7 @@
 package com.vitaldev.gems.commands;
 
 import com.vitaldev.gems.Gems;
-import com.vitaldev.gems.inventories.ShopInventory;
+import com.vitaldev.gems.inventories.ShopInv;
 import com.vitaldev.vitallibs.commands.CommandBuilder;
 import com.vitaldev.vitallibs.commands.CommandUtil;
 import com.vitaldev.vitallibs.config.ConfigHandler;
@@ -64,7 +64,7 @@ public class GemsCmd extends CommandBuilder {
                     langHandler.getString("messages.invalid-number"));
 
             this.plugin.getDatabaseHandler().setValue(target.getUniqueId(),
-                    newBalance);
+                    "gems", newBalance);
             sender.sendMessage(langHandler.getMessage("messages.gems-set")
                     .replace("{AMOUNT}", format.format(newBalance))
                     .replace("{PLAYER}", target.getName()));
@@ -98,7 +98,7 @@ public class GemsCmd extends CommandBuilder {
                     langHandler.getString("messages.invalid-number"));
 
             this.plugin.getDatabaseHandler().addValue(target.getUniqueId(),
-                    addedGems);
+                    "gems", addedGems);
             sender.sendMessage(langHandler.getMessage("messages.gems-add-sender")
                     .replace("{AMOUNT}", format.format(addedGems))
                     .replace("{PLAYER}", target.getName()));
@@ -134,6 +134,7 @@ public class GemsCmd extends CommandBuilder {
                     langHandler.getString("messages.invalid-number"));
 
             this.plugin.getDatabaseHandler().removeValue(target.getUniqueId(),
+                    "gems",
                     removedGems);
             sender.sendMessage(langHandler.getMessage("messages.gems-remove-sender")
                     .replace("{AMOUNT}", format.format(removedGems))
@@ -173,13 +174,16 @@ public class GemsCmd extends CommandBuilder {
                     langHandler.getString("messages.invalid-number"));
 
             this.plugin.getDatabaseHandler().addValue(target.getUniqueId(),
+                    "gems",
                     givenGems);
             this.plugin.getDatabaseHandler().removeValue(player.getUniqueId(),
+                    "gems",
                     givenGems);
             sender.sendMessage(langHandler.getMessage("messages.gems-give-sender")
                     .replace("{AMOUNT}", format.format(givenGems))
                     .replace("{PLAYER}", target.getName()));
             target.sendMessage(langHandler.getMessage("messages.gems-give-recipient")
+                            .replace("{PLAYER}", player.getName())
                     .replace("{AMOUNT}", format.format(givenGems)));
             this.plugin.getDatabaseHandler().savePlayer(target);
             this.plugin.getDatabaseHandler().savePlayer(player);
@@ -187,17 +191,8 @@ public class GemsCmd extends CommandBuilder {
 
         if (args[0].equalsIgnoreCase("shop")) {
 
-            if (!CommandUtil.checkPermission(sender,
-                    "gems.admin.*",
-                    langHandler.getString("messages.no-permission"))
-                    || !CommandUtil.checkPermission(sender,
-                    "gems.base.shop",
-                    langHandler.getString("messages.no-permission"))) {
-                return;
-            }
-
             if (CommandUtil.checkPlayerOnly(sender, langHandler.getString("messages.only-players"))) {
-                new ShopInventory(this.plugin, this.plugin.getDatabaseHandler()).openMenuInventory((Player) sender);
+                new ShopInv(this.plugin, this.plugin.getDatabaseHandler()).openMenuInventory((Player) sender);
                 return;
             }
         }
@@ -207,7 +202,7 @@ public class GemsCmd extends CommandBuilder {
                 Player player = (Player) sender;
 
                 sender.sendMessage(langHandler.getMessage("messages.gems-balance").
-                        replace("{GEMS-BALANCE}", format.format(this.plugin.getDatabaseHandler().getValue(player.getUniqueId()))));
+                        replace("{GEMS-BALANCE}", format.format(this.plugin.getDatabaseHandler().getValue(player.getUniqueId(),  "gems"))));
                 return;
             }
         }
@@ -217,6 +212,11 @@ public class GemsCmd extends CommandBuilder {
             int position = 1;
             for (Map.Entry<UUID, Integer> entry : this.plugin.getGemsLeaderboard().entrySet()) {
                 if (position > 9) break;
+
+                if (Bukkit.getOfflinePlayer(entry.getKey()).getName() == null) {
+                    return;
+                }
+
                 sender.sendMessage(langHandler.getMessage("messages.leaderboard-line")
                         .replace("{AMOUNT}", format.format(entry.getValue()))
                         .replace("{PLAYER}", Objects.requireNonNull(Bukkit.getOfflinePlayer(entry.getKey()).getName()))

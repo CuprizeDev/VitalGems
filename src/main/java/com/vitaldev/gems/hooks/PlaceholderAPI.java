@@ -40,7 +40,7 @@ public class PlaceholderAPI extends PlaceholderExpansion {
     @Override
     public String onRequest(OfflinePlayer player, String params) {
         if (params.equalsIgnoreCase("balance")) {
-            return format.format(this.plugin.getDatabaseHandler().getValue(player.getUniqueId()));
+            return format.format(this.plugin.getDatabaseHandler().getValue(player.getUniqueId(),  "gems"));
         }
         return null;
     }
