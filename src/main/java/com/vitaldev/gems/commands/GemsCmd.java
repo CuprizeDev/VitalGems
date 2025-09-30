@@ -142,7 +142,7 @@ public class GemsCmd extends CommandBuilder {
             this.plugin.getDatabaseHandler().savePlayer(target);
         }
 
-        if (Arrays.asList("send", "give").contains(args[0])) {
+        if (Arrays.asList("add").contains(args[0])) {
 
             if (!CommandUtil.validateArgsLength(sender,
                     args,
@@ -153,9 +153,6 @@ public class GemsCmd extends CommandBuilder {
 
             if (!CommandUtil.checkPermission(sender,
                     "gems.admin.*",
-                    langHandler.getString("messages.no-permission"))
-                    || !CommandUtil.checkPermission(sender,
-                    "gems.base.send",
                     langHandler.getString("messages.no-permission"))) {
                 return;
             }
@@ -172,6 +169,46 @@ public class GemsCmd extends CommandBuilder {
                     2,
                     0,
                     langHandler.getString("messages.invalid-number"));
+
+            this.plugin.getDatabaseHandler().addValue(target.getUniqueId(),
+                    "gems",
+                    givenGems);
+            this.plugin.getDatabaseHandler().removeValue(player.getUniqueId(),
+                    "gems",
+                    givenGems);
+            target.sendMessage(langHandler.getMessage("messages.gems-give-recipient")
+                    .replace("{PLAYER}", player.getName())
+                    .replace("{AMOUNT}", format.format(givenGems)));
+            this.plugin.getDatabaseHandler().savePlayer(target);
+            this.plugin.getDatabaseHandler().savePlayer(player);
+        }
+
+        if (Arrays.asList("send", "give").contains(args[0])) {
+
+            if (!CommandUtil.validateArgsLength(sender,
+                    args,
+                    3,
+                    langHandler.getString("messages.invalid-args"))) {
+                return;
+            }
+
+            Player target = CommandUtil.getValidPlayerArgument(sender,
+                    args,
+                    1,
+                    langHandler.getString("messages.offline-player"));
+
+            Player player = (Player) sender;
+
+            int givenGems = CommandUtil.parseIntArg(sender,
+                    args,
+                    2,
+                    0,
+                    langHandler.getString("messages.invalid-number"));
+
+            if (this.plugin.getDatabaseHandler().getValue(player.getUniqueId(), "gems") < givenGems) {
+                player.sendMessage(langHandler.getMessage("messages.not-enough"));
+                return;
+            }
 
             this.plugin.getDatabaseHandler().addValue(target.getUniqueId(),
                     "gems",
